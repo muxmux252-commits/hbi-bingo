@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="om">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Habi Bingo</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-top: #9d8cf2;
+      --bg-panel: #e9e4fc;
+      --primary: #6c5ce7;
+      --primary-dark: #5646d6;
+      --card-bg: #ffffff;
+      --text-main: #2d2a3e;
+      --text-muted: #7c7896;
+      --border-mint: #a8e6cf;
+      --selected-bg: #6c5ce7;
+      --selected-text: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg-panel);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+
+    /* Top Header */
+    .top-header {
+      background: var(--bg-top);
+      color: #fff;
+      padding: 14px 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      opacity: 0.95;
+    }
+
+    /* Tabs */
+    .tabs-bar {
+      background: #fff;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid #ece8fa;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      padding: 12px 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-bottom: 3px solid transparent;
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    /* Main Container */
+    .container {
+      padding: 12px;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    /* Stats Row (BALANCE | BONUS | TIME LEFT) */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border-radius: 14px;
+      padding: 10px 8px;
+      box-shadow: 0 3px 10px rgba(76, 61, 160, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .stat-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      margin-bottom: 6px;
+    }
+
+    .icon-wallet {
+      background: #ede9fe;
+      color: var(--primary);
+    }
+
+    .icon-bonus {
+      background: #fef3c7;
+      color: #d97706;
+    }
+
+    .icon-time {
+      background: #e0e7ff;
+      color: #4338ca;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+    }
+
+    .stat-value {
+      font-size: 15px;
+      font-weight: 800;
+      margin-top: 2px;
+      color: var(--text-main);
+    }
+
+    .stat-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .deposit-mini-btn {
+      margin-top: 6px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .deposit-mini-btn:active {
+      background: var(--primary-dark);
+    }
+
+    /* Card Grid Panel */
+    .grid-panel {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 4px 14px rgba(76, 61, 160, 0.08);
+    }
+
+    .grid-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .bingo-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 5px;
+    }
+
+    .num-cell {
+      aspect-ratio: 1 / 1;
+      border: 1.5px solid var(--border-mint);
+      border-radius: 7px;
+      background: #fff;
+      color: #6b7280;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.12s ease;
+    }
+
+    .num-cell.selected {
+      background: var(--selected-bg);
+      border-color: var(--selected-bg);
+      color: var(--selected-text);
+      font-weight: 700;
+    }
+
+    /* Secondary Tab Panels */
+    .info-box {
+      background: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      font-size: 14px;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .info-box.active {
+      display: block;
+    }
+
+    /* Bottom Action / Telegram Bar */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #1f2428;
+      color: #fff;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 20;
+    }
+
+    .bottom-title {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .confirm-btn {
+      background: #22c55e;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Deposit Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 380px;
+      padding: 18px;
+    }
+
+    .modal-card h3 {
+      margin-bottom: 10px;
+      font-size: 17px;
+    }
+
+    .modal-card p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .modal-card input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-cancel {
+      background: #e5e7eb;
+      color: #111827;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-submit {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-header">
+    <div class="header-left">
+      <span>✕</span>
+      <span class="brand-title">Habi Bingo</span>
+    </div>
+    <div class="header-actions">
+      <span>⌄</span>
+      <span>⋮</span>
+    </div>
+  </div>
+
+  <div class="tabs-bar">
+    <button class="tab-btn active" data-tab="cards">⊞ Cards</button>
+    <button class="tab-btn" data-tab="history">↺ History</button>
+    <button class="tab-btn" data-tab="howto">📖 How to play</button>
+  </div>
+
+  <div class="container">
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon icon-wallet">👛</div>
+        <div class="stat-label">BALANCE</div>
+        <div class="stat-value" id="balanceVal">0.00</div>
+        <div class="stat-sub">Birr</div>
+        <button class="deposit-mini-btn" id="openDepositBtn">+ Deposit</button>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon icon-bonus">🎁</div>
+        <div class="stat-label">BONUS</div>
+        <div class="stat-value" id="bonusVal">0</div>
+        <div class="stat-sub">Birr</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon icon-time">⏳</div>
+        <div class="stat-label">TIME LEFT</div>
+        <div class="stat-value" id="timerVal">60</div>
+        <div class="stat-sub">SECONDS</div>
+      </div>
+    </div>
+
+    <div id="tab-cards" class="grid-panel">
+      <div class="grid-meta">
+        <span>⊞ 200 cards · 20x10</span>
+        <span>↥ tap to select</span>
+      </div>
+      <div class="bingo-grid" id="bingoGrid"></div>
+    </div>
+
+    <div id="tab-history" class="info-box">
+      <h3>History</h3>
+      <p id="historyText">Hamma ammaatti taphni galmaa'e hin jiru.</p>
+    </div>
+
+    <div id="tab-howto" class="info-box">
+      <h3>How to play</h3>
+      <p>1. Lakkoofsa kaardii (1–200) gabatee irraa filadhaa.<br/>2. BALANCE yoo hin qabaanne <b>+ Deposit</b> cuqaasuun maallaqa galchaa.<br/>3. Yeroon <b>TIME LEFT</b> yeroo xumuramu taphni ni jalqaba.</p>
+    </div>
+  </div>
+
+  <div class="bottom-bar">
+    <div class="bottom-title">Habi bingo</div>
+    <button class="confirm-btn" id="playSelectedBtn">Play (<span id="selectedCount">0</span>)</button>
+  </div>
+
+  <div class="modal-backdrop" id="depositModal">
+    <div class="modal-card">
+      <h3>Deposit (Birr)</h3>
+      <p>Maallaqa galchuu barbaaddan galchaa (fkn Telebirr / CBE Birr):</p>
+      <input type="number" id="depositAmount" min="1" placeholder="Hanga Birr galchaa (fkn 50)" />
+      <div class="modal-actions">
+        <button class="btn-cancel" id="closeDepositBtn">Cancel</button>
+        <button class="btn-submit" id="confirmDepositBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const gridEl = document.getElementById("bingoGrid");
+    const selectedCountEl = document.getElementById("selectedCount");
+    const balanceEl = document.getElementById("balanceVal");
+    const timerEl = document.getElementById("timerVal");
+    const historyTextEl = document.getElementById("historyText");
+
+    let balance = 0;
+    let secondsLeft = 60;
+    const selectedCards = new Set();
+
+    // Build 200 cards grid (1..200)
+    for (let i = 1; i <= 200; i++) {
+      const cell = document.createElement("button");
+      cell.type = "button";
+      cell.className = "num-cell";
+      cell.textContent = i;
+      cell.addEventListener("click", () => {
+        if (selectedCards.has(i)) {
+          selectedCards.delete(i);
+          cell.classList.remove("selected");
+        } else {
+          selectedCards.add(i);
+          cell.classList.add("selected");
+        }
+        selectedCountEl.textContent = selectedCards.size;
+      });
+      gridEl.appendChild(cell);
+    }
+
+    // Tabs switching
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        const target = btn.dataset.tab;
+        document.getElementById("tab-cards").style.display = target === "cards" ? "block" : "none";
+        document.getElementById("tab-history").classList.toggle("active", target === "history");
+        document.getElementById("tab-howto").classList.toggle("active", target === "howto");
+      });
+    });
+
+    // Countdown timer
+    setInterval(() => {
+      secondsLeft = secondsLeft > 1 ? secondsLeft - 1 : 60;
+      timerEl.textContent = secondsLeft;
+    }, 1000);
+
+    // Deposit modal handlers
+    const depositModal = document.getElementById("depositModal");
+    document.getElementById("openDepositBtn").addEventListener("click", () => {
+      depositModal.classList.add("open");
+    });
+    document.getElementById("closeDepositBtn").addEventListener("click", () => {
+      depositModal.classList.remove("open");
+    });
+    document.getElementById("confirmDepositBtn").addEventListener("click", () => {
+      const amt = parseFloat(document.getElementById("depositAmount").value);
+      if (!amt || amt <= 0) return;
+      balance += amt;
+      balanceEl.textContent = balance.toFixed(2);
+      document.getElementById("depositAmount").value = "";
+      depositModal.classList.remove("open");
+      historyTextEl.textContent = `Deposit: +${amt.toFixed(2)} Birr dabaltaniittu.`;
+    });
+
+    // Play button
+    document.getElementById("playSelectedBtn").addEventListener("click", () => {
+      if (selectedCards.size === 0) {
+        alert("Mee jalqaba lakkoofsa kaardii tokko filadhaa.");
+        return;
+      }
+      const list = Array.from(selectedCards).join(", ");
+      historyTextEl.textContent = `Kaardiiwwan filataman: [${list}]`;
+      if (tg) {
+        tg.sendData(JSON.stringify({ action: "select_cards", cards: Array.from(selectedCards) }));
+      }
+    });
+  </script>
+</body>
+</html>

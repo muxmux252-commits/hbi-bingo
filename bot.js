@@ -1,3 +1,4 @@
+const path = require('path');
 const express = require('express');
 const TelegramBotLib = require('node-telegram-bot-api');
 const TelegramBot =
@@ -8,7 +9,10 @@ const TelegramBot =
 const app = express();
 const PORT = process.env.PORT || 3000;
 const token = process.env.BOT_TOKEN;
-const webAppUrl = process.env.WEBAPP_URL || 'https://example.com';
+const webAppUrl =
+  process.env.WEBAPP_URL ||
+  process.env.RENDER_EXTERNAL_URL ||
+  'https://hbi-bingo.onrender.com';
 
 if (!token) {
   console.error('BOT_TOKEN is missing! Set BOT_TOKEN in environment variables.');
@@ -23,9 +27,14 @@ if (typeof TelegramBot !== 'function') {
 const bot = new TelegramBot(token, { polling: true });
 
 app.use(express.json());
+app.use(express.static(path.join(__dirname, 'public')));
 
 app.get('/', (req, res) => {
-  res.status(200).send('HBI Bingo server is running!');
+  res.sendFile(path.join(__dirname, 'public', 'index.html'), (err) => {
+    if (err) {
+      res.status(200).send('HBI Bingo server is running!');
+    }
+  });
 });
 
 bot.onText(/\/start/, (msg) => {

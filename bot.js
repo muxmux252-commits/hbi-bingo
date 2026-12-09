@@ -222,8 +222,7 @@ process.once('SIGTERM', () => shutdown('SIGTERM'));
           Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())
         );
       } else if (text === "Report Payment") {
-        await Promise.resolve())
-        );
+        await Promise.resolve();
       } else if (text === "Request Payout") {
         await bot.sendMessage(
           chatId,
@@ -242,8 +241,7 @@ process.once('SIGTERM', () => shutdown('SIGTERM'));
           Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())
         );
       } else if (text === "Support") {
-        await Promise.resolve())
-        );
+        await Promise.resolve();
       } else if (text === "Join Official Channel") {
         await bot.sendMessage(chatId, "Channel keenya irratti hirmaadhaa.", mainReplyMenu());
       }
@@ -256,7 +254,7 @@ process.once('SIGTERM', () => shutdown('SIGTERM'));
     bot.sendMessage(msg.chat.id, "Tapha banuuf *Play Game* tuqaa:", Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())).catch(() => {});
   });
   bot.onText(new RegExp("^/deposit$", "i"), (msg) => {
-    Promise.resolve())).catch(() => {});
+    Promise.resolve()).catch(() => {});
   });
   bot.onText(new RegExp("^/balance$", "i"), (msg) => {
     const u = registeredUsers.get(msg.chat.id);
@@ -273,7 +271,7 @@ process.once('SIGTERM', () => shutdown('SIGTERM'));
     bot.sendMessage(msg.chat.id, "Link affeerraa: https://t.me/" + botUser + "?start=" + msg.chat.id, mainReplyMenu()).catch(() => {});
   });
   bot.onText(new RegExp("^/support$", "i"), (msg) => {
-    Promise.resolve())).catch(() => {});
+    Promise.resolve()).catch(() => {});
   });
 })();
 

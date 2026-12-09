@@ -222,10 +222,7 @@ process.once('SIGTERM', () => shutdown('SIGTERM'));
           Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())
         );
       } else if (text === "Report Payment") {
-        await bot.sendMessage(
-          chatId,
-          "Qarshii galchuuf (Deposit):\nLakkoofsa bilbilaa: *0938712495*\nErga kaffaltan booda *Play Game* keessatti mirkaneessaa.",
-          Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())
+        await Promise.resolve())
         );
       } else if (text === "Request Payout") {
         await bot.sendMessage(
@@ -245,10 +242,7 @@ process.once('SIGTERM', () => shutdown('SIGTERM'));
           Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())
         );
       } else if (text === "Support") {
-        await bot.sendMessage(
-          chatId,
-          "Gargaarsaaf bilbila *0938712495* irratti nu qunnamaa.",
-          Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())
+        await Promise.resolve())
         );
       } else if (text === "Join Official Channel") {
         await bot.sendMessage(chatId, "Channel keenya irratti hirmaadhaa.", mainReplyMenu());
@@ -262,7 +256,7 @@ process.once('SIGTERM', () => shutdown('SIGTERM'));
     bot.sendMessage(msg.chat.id, "Tapha banuuf *Play Game* tuqaa:", Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())).catch(() => {});
   });
   bot.onText(new RegExp("^/deposit$", "i"), (msg) => {
-    bot.sendMessage(msg.chat.id, "Lakkoofsa Deposit: *0938712495*", Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())).catch(() => {});
+    Promise.resolve())).catch(() => {});
   });
   bot.onText(new RegExp("^/balance$", "i"), (msg) => {
     const u = registeredUsers.get(msg.chat.id);
@@ -279,7 +273,7 @@ process.once('SIGTERM', () => shutdown('SIGTERM'));
     bot.sendMessage(msg.chat.id, "Link affeerraa: https://t.me/" + botUser + "?start=" + msg.chat.id, mainReplyMenu()).catch(() => {});
   });
   bot.onText(new RegExp("^/support$", "i"), (msg) => {
-    bot.sendMessage(msg.chat.id, "Support: *0938712495*", Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())).catch(() => {});
+    Promise.resolve())).catch(() => {});
   });
 })();
 
@@ -398,17 +392,15 @@ process.once('SIGTERM', () => shutdown('SIGTERM'));
   });
 })();
 
-
 // hbi-support-direct-chat
-(function setupHbiSupportChat() {
+(function setupCleanSupportChat() {
   if (typeof bot === "undefined" || !bot) return;
 
   const supportTarget = process.env.SUPPORT_USERNAME || "@hbi_bingo_et_bot";
   const cleanUser = supportTarget.replace(/^@/, "");
   const supportUrl = "https://t.me/" + cleanUser;
 
-  bot.onText(/^Support$/i, (msg) => {
-    const chatId = msg.chat.id;
+  function sendSupportChat(chatId) {
     bot.sendMessage(
       chatId,
       "Gargaarsaaf (*Support*) kallattiin *chat* banuuf *button* gadii tuqaa:",
@@ -421,5 +413,17 @@ process.once('SIGTERM', () => shutdown('SIGTERM'));
         }
       }
     ).catch(() => {});
+  }
+
+  bot.onText(/^(?:\/?support)$/i, (msg) => {
+    sendSupportChat(msg.chat.id);
+  });
+
+  bot.on("message", (msg) => {
+    if (!msg || !msg.text) return;
+    const t = msg.text.trim();
+    if (/^(?:\/?support)$/i.test(t)) {
+      sendSupportChat(msg.chat.id);
+    }
   });
 })();

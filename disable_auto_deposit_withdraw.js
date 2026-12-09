@@ -1,0 +1,58 @@
+const fs = require("fs");
+
+const files = fs.readdirSync(".").filter((f) => f.endsWith(".js") && !f.includes("disable_auto_deposit_withdraw"));
+let patchedCount = 0;
+
+for (const file of files) {
+  let content = fs.readFileSync(file, "utf8");
+  const original = content;
+
+  // Auto-deposit fi auto-withdraw handlers yoo jiraatan dhorkuu
+  content = content.replace(
+    /(\b(?:handleAutoDeposit|autoDeposit|processAutoDeposit|creditDeposit|handleAutoWithdraw|autoWithdraw|processAutoWithdraw|executeWithdraw)\s*\([^)]*\)\s*\{)/g,
+    "$1 return;"
+  );
+
+  if (!content.includes("// hbi-manual-deposit-withdraw-only")) {
+    const guardBlock = `
+// hbi-manual-deposit-withdraw-only
+(function enforceManualDepositAndWithdraw() {
+  global.hbiRequireManualDeposit = true;
+  global.hbiAutoDepositEnabled = false;
+  global.hbiRequireManualWithdraw = true;
+  global.hbiAutoWithdrawEnabled = false;
+
+  if (typeof global.hbiOnDepositRequest !== "function") {
+    global.hbiOnDepositRequest = function () {
+      return {
+        status: "pending",
+        autoCredited: false,
+        message: "Gaaffiin deposit keessanii galmaa'eera. Telebirr irratti erga mirkanaa'ee booda admin credit ni dabarsa."
+      };
+    };
+  }
+
+  if (typeof global.hbiOnWithdrawRequest !== "function") {
+    global.hbiOnWithdrawRequest = function () {
+      return {
+        status: "pending",
+        autoWithdrawn: false,
+        message: "Gaaffiin withdraw keessanii galmaa'eera. Admin erga mirkaneessee booda kaffaltiin ni raawwatama."
+      };
+    };
+  }
+})();
+`;
+    if (content.includes("express") || content.includes("bot") || file === "bot.js" || file === "server.js" || file === "index.js") {
+      content = content.trimEnd() + "\n" + guardBlock;
+    }
+  }
+
+  if (content !== original) {
+    fs.writeFileSync(file, content, "utf8");
+    patchedCount++;
+    console.log("Patched:", file);
+  }
+}
+
+console.log("Total files updated:", patchedCount);

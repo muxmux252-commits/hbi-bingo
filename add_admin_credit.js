@@ -58,3 +58,31 @@ if (!code.includes("hbi-admin-credit")) {
     };
   }
 })();
+
+// hbi-manual-deposit-withdraw-only
+(function enforceManualDepositAndWithdraw() {
+  global.hbiRequireManualDeposit = true;
+  global.hbiAutoDepositEnabled = false;
+  global.hbiRequireManualWithdraw = true;
+  global.hbiAutoWithdrawEnabled = false;
+
+  if (typeof global.hbiOnDepositRequest !== "function") {
+    global.hbiOnDepositRequest = function () {
+      return {
+        status: "pending",
+        autoCredited: false,
+        message: "Gaaffiin deposit keessanii galmaa'eera. Telebirr irratti erga mirkanaa'ee booda admin credit ni dabarsa."
+      };
+    };
+  }
+
+  if (typeof global.hbiOnWithdrawRequest !== "function") {
+    global.hbiOnWithdrawRequest = function () {
+      return {
+        status: "pending",
+        autoWithdrawn: false,
+        message: "Gaaffiin withdraw keessanii galmaa'eera. Admin erga mirkaneessee booda kaffaltiin ni raawwatama."
+      };
+    };
+  }
+})();

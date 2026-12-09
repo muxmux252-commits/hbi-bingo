@@ -842,18 +842,3 @@ Promise.resolve().catch(() => {});
 })();
 
 // hbi-port-listen
-(function startHttpKeepAlive() {
-  try {
-    const http = require("http");
-    const port = process.env.PORT || 10000;
-    const srv = http.createServer((req, res) => {
-      res.writeHead(200, { "Content-Type": "text/plain" });
-      res.end("OK");
-    });
-    srv.listen(port, "0.0.0.0", () => {
-      console.log("Listening on port", port);
-    });
-  } catch (err) {
-    console.error("HTTP listen failed:", err.message);
-  }
-})();

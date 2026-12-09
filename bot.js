@@ -93,7 +93,6 @@ const shutdown = async (signal) => {
 process.once('SIGINT', () => shutdown('SIGINT'));
 process.once('SIGTERM', () => shutdown('SIGTERM'));
 
-
 // hbi-register-and-menu-setup
 (function setupHbiRegistrationAndMenu() {
   if (typeof bot === "undefined" || !bot) return;
@@ -142,142 +141,143 @@ process.once('SIGTERM', () => shutdown('SIGTERM'));
     ]).catch((e) => console.error("setMyCommands error:", e.message));
   }
 
-  bot.onText(new RegExp("^/start(?:\\s+.*)?$", "i"), "i"), async (msg) => {
-    const chatId = msg.chat.id;
-    const firstName = msg.from?.first_name || "Player";
-    const existing = registeredUsers.get(chatId);
+  bot.onText(new RegExp("^/start(?:\\s+.*)?$", "i"), async (msg) => {
+    try {
+      const chatId = msg.chat.id;
+      const firstName = (msg.from && msg.from.first_name) ? msg.from.first_name : "Player";
+      const existing = registeredUsers.get(chatId);
 
-    if (existing && existing.phone) {
+      if (existing && existing.phone) {
+        await bot.sendMessage(
+          chatId,
+          "Baga nagaan dhuftan, *" + firstName + "*!\nLakkoofsa bilbilaa: *" + existing.phone + "*\n\nMenu gadii fayyadamuun taphadhaa.",
+          Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())
+        );
+        return;
+      }
+
+      registeredUsers.set(chatId, {
+        id: msg.from ? msg.from.id : null,
+        firstName,
+        username: (msg.from && msg.from.username) ? msg.from.username : "",
+        phone: null
+      });
+
       await bot.sendMessage(
         chatId,
-        "Baga nagaan dhuftan, *" + firstName + "*!\nLakkoofsa bilbilaa: *" + existing.phone + "*\n\nMenu gadii fayyadamuun taphadhaa.",
-        Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())
+        "Baga gara *HBI Bingo* nagaan dhuftan, *" + firstName + "*!\n\nGalmaa'uuf (Register) jalqaba button *Share Phone Number* gadii tuquun lakkoofsa bilbilaa keessan ergaa.",
+        Object.assign({ parse_mode: "Markdown" }, phoneRequestMenu())
       );
-      return;
+    } catch (e) {
+      console.error("/start error:", e.message);
     }
-
-    registeredUsers.set(chatId, {
-      id: msg.from?.id,
-      firstName,
-      username: msg.from?.username || "",
-      phone: null
-    });
-
-    await bot.sendMessage(
-      chatId,
-      "Baga gara *HBI Bingo* nagaan dhuftan, *" + firstName + "*!\n\nGalmaa'uuf (Register) jalqaba button *Share Phone Number* gadii tuquun lakkoofsa bilbilaa keessan ergaa.",
-      Object.assign({ parse_mode: "Markdown" }, phoneRequestMenu())
-    );
   });
 
   bot.on("contact", async (msg) => {
-    if (!msg.contact) return;
-    const chatId = msg.chat.id;
-    const phone = msg.contact.phone_number || "";
-    const firstName = msg.from?.first_name || msg.contact.first_name || "Player";
+    try {
+      if (!msg.contact) return;
+      const chatId = msg.chat.id;
+      const phone = msg.contact.phone_number || "";
+      const firstName = (msg.from && msg.from.first_name) ? msg.from.first_name : (msg.contact.first_name || "Player");
 
-    registeredUsers.set(chatId, {
-      id: msg.from?.id || msg.contact.user_id,
-      firstName,
-      username: msg.from?.username || "",
-      phone
-    });
+      registeredUsers.set(chatId, {
+        id: (msg.from && msg.from.id) ? msg.from.id : msg.contact.user_id,
+        firstName,
+        username: (msg.from && msg.from.username) ? msg.from.username : "",
+        phone
+      });
 
-    await bot.sendMessage(
-      chatId,
-      "Galmaa'iin keessan milkaa'eera!\nLakkoofsi bilbilaa keessanii: *" + phone + "*",
-      Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())
-    );
+      await bot.sendMessage(
+        chatId,
+        "Galmaa'iin keessan milkaa'eera!\nLakkoofsi bilbilaa keessanii: *" + phone + "*",
+        Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())
+      );
+    } catch (e) {
+      console.error("contact error:", e.message);
+    }
   });
 
   bot.on("message", async (msg) => {
-    const chatId = msg.chat?.id;
-    const text = (msg.text || "").trim();
-    if (!chatId || !text || text.startsWith("/")) return;
+    try {
+      const chatId = msg.chat ? msg.chat.id : null;
+      const text = (msg.text || "").trim();
+      if (!chatId || !text || text.startsWith("/")) return;
+      if (text === "Share Phone Number") return;
 
-    const user = registeredUsers.get(chatId);
-    if (!user || !user.phone) {
-      await bot.sendMessage(
-        chatId,
-        "Mee jalqaba *Share Phone Number* tuquun lakkoofsa bilbilaa keessan *share* godhaa.",
-        Object.assign({ parse_mode: "Markdown" }, phoneRequestMenu())
-      );
-      return;
-    }
+      const user = registeredUsers.get(chatId);
+      if (!user || !user.phone) {
+        await bot.sendMessage(
+          chatId,
+          "Mee jalqaba *Share Phone Number* tuquun lakkoofsa bilbilaa keessan *share* godhaa.",
+          Object.assign({ parse_mode: "Markdown" }, phoneRequestMenu())
+        );
+        return;
+      }
 
-    if (text === "Account Status") {
-      await bot.sendMessage(
-        chatId,
-        "Account Status:\nPhone: *" + user.phone + "*\nBalance: *0.00 Birr*\nBonus: *0 Birr*",
-        Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())
-      );
-    } else if (text === "Report Payment") {
-      await bot.sendMessage(
-        chatId,
-        "Qarshii galchuuf (Deposit):\nLakkoofsa bilbilaa: *0938712495*\nErga kaffaltan booda *Play Game* keessatti mirkaneessaa.",
-        Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())
-      );
-    } else if (text === "Request Payout") {
-      await bot.sendMessage(
-        chatId,
-        "Qarshii baasuuf (Withdraw): *10%* fee ni jira. *Play Game* -> *Withdraw* fayyadamaa.",
-        Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())
-      );
-    } else if (text === "Transfer Credit") {
-      await bot.sendMessage(
-        chatId,
-        "Transfer Credit dhiheenyatti ni banama.",
-        mainReplyMenu()
-      );
-    } else if (text === "Invite") {
-      const botUser = process.env.BOT_USERNAME || "hbi_bingo_et_bot";
-      await bot.sendMessage(
-        chatId,
-        "Hiriyoota keessan affeeraa:\nhttps://t.me/" + botUser + "?start=" + chatId,
-        mainReplyMenu()
-      );
-    } else if (text === "How to Play") {
-      await bot.sendMessage(
-        chatId,
-        "1. *Play Game* banaa.\n2. Cartella filadhaa.\n3. *Play* tuquun lakkoofsa yaamamu hordofaa.",
-        Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())
-      );
-    } else if (text === "Support") {
-      await bot.sendMessage(
-        chatId,
-        "Gargaarsaaf bilbila *0938712495* irratti nu qunnamaa.",
-        Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())
-      );
-    } else if (text === "Join Official Channel") {
-      await bot.sendMessage(
-        chatId,
-        "Channel keenya irratti hirmaadhaa.",
-        mainReplyMenu()
-      );
+      if (text === "Account Status") {
+        await bot.sendMessage(
+          chatId,
+          "Account Status:\nPhone: *" + user.phone + "*\nBalance: *0.00 Birr*\nBonus: *0 Birr*",
+          Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())
+        );
+      } else if (text === "Report Payment") {
+        await bot.sendMessage(
+          chatId,
+          "Qarshii galchuuf (Deposit):\nLakkoofsa bilbilaa: *0938712495*\nErga kaffaltan booda *Play Game* keessatti mirkaneessaa.",
+          Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())
+        );
+      } else if (text === "Request Payout") {
+        await bot.sendMessage(
+          chatId,
+          "Qarshii baasuuf (Withdraw): *10%* fee ni jira. *Play Game* -> *Withdraw* fayyadamaa.",
+          Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())
+        );
+      } else if (text === "Transfer Credit") {
+        await bot.sendMessage(chatId, "Transfer Credit dhiheenyatti ni banama.", mainReplyMenu());
+      } else if (text === "Invite") {
+        const botUser = process.env.BOT_USERNAME || "hbi_bingo_et_bot";
+        await bot.sendMessage(chatId, "Hiriyoota keessan affeeraa:\nhttps://t.me/" + botUser + "?start=" + chatId, mainReplyMenu());
+      } else if (text === "How to Play") {
+        await bot.sendMessage(
+          chatId,
+          "1. *Play Game* banaa.\n2. Cartella filadhaa.\n3. *Play* tuquun lakkoofsa yaamamu hordofaa.",
+          Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())
+        );
+      } else if (text === "Support") {
+        await bot.sendMessage(
+          chatId,
+          "Gargaarsaaf bilbila *0938712495* irratti nu qunnamaa.",
+          Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())
+        );
+      } else if (text === "Join Official Channel") {
+        await bot.sendMessage(chatId, "Channel keenya irratti hirmaadhaa.", mainReplyMenu());
+      }
+    } catch (e) {
+      console.error("message handler error:", e.message);
     }
   });
 
-  bot.onText(/^/play$/i, (msg) => {
-    bot.sendMessage(msg.chat.id, "Tapha banuuf *Play Game* tuqaa:", Object.assign({ parse_mode: "Markdown" }, mainReplyMenu()));
+  bot.onText(new RegExp("^/play$", "i"), (msg) => {
+    bot.sendMessage(msg.chat.id, "Tapha banuuf *Play Game* tuqaa:", Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())).catch(() => {});
   });
-  bot.onText(/^/deposit$/i, (msg) => {
-    bot.sendMessage(msg.chat.id, "Lakkoofsa Deposit: *0938712495*", Object.assign({ parse_mode: "Markdown" }, mainReplyMenu()));
+  bot.onText(new RegExp("^/deposit$", "i"), (msg) => {
+    bot.sendMessage(msg.chat.id, "Lakkoofsa Deposit: *0938712495*", Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())).catch(() => {});
   });
-  bot.onText(/^/balance$/i, (msg) => {
+  bot.onText(new RegExp("^/balance$", "i"), (msg) => {
     const u = registeredUsers.get(msg.chat.id);
-    bot.sendMessage(msg.chat.id, "Phone: *" + (u?.phone || "Hin galmaa'amne") + "*\nBalance: *0.00 Birr*", Object.assign({ parse_mode: "Markdown" }, mainReplyMenu()));
+    bot.sendMessage(msg.chat.id, "Phone: *" + (u && u.phone ? u.phone : "Hin galmaa'amne") + "*\nBalance: *0.00 Birr*", Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())).catch(() => {});
   });
-  bot.onText(/^/withdraw$/i, (msg) => {
-    bot.sendMessage(msg.chat.id, "Withdraw gochuuf *Play Game* keessaa *Withdraw* fayyadamaa (10% fee).", Object.assign({ parse_mode: "Markdown" }, mainReplyMenu()));
+  bot.onText(new RegExp("^/withdraw$", "i"), (msg) => {
+    bot.sendMessage(msg.chat.id, "Withdraw gochuuf *Play Game* keessaa *Withdraw* fayyadamaa (10% fee).", Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())).catch(() => {});
   });
-  bot.onText(/^/instruction$/i, (msg) => {
-    bot.sendMessage(msg.chat.id, "Cartella filadhaa -> *Play* tuqaa -> Lakkoofsa sagaleedhaan yaamamu hordofaa.", Object.assign({ parse_mode: "Markdown" }, mainReplyMenu()));
+  bot.onText(new RegExp("^/instruction$", "i"), (msg) => {
+    bot.sendMessage(msg.chat.id, "Cartella filadhaa -> *Play* tuqaa -> Lakkoofsa sagaleedhaan yaamamu hordofaa.", Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())).catch(() => {});
   });
-  bot.onText(/^/invite$/i, (msg) => {
+  bot.onText(new RegExp("^/invite$", "i"), (msg) => {
     const botUser = process.env.BOT_USERNAME || "hbi_bingo_et_bot";
-    bot.sendMessage(msg.chat.id, "Link affeerraa: https://t.me/" + botUser + "?start=" + msg.chat.id, mainReplyMenu());
+    bot.sendMessage(msg.chat.id, "Link affeerraa: https://t.me/" + botUser + "?start=" + msg.chat.id, mainReplyMenu()).catch(() => {});
   });
-  bot.onText(/^/support$/i, (msg) => {
-    bot.sendMessage(msg.chat.id, "Support: *0938712495*", Object.assign({ parse_mode: "Markdown" }, mainReplyMenu()));
+  bot.onText(new RegExp("^/support$", "i"), (msg) => {
+    bot.sendMessage(msg.chat.id, "Support: *0938712495*", Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())).catch(() => {});
   });
 })();

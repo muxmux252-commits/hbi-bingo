@@ -46,3 +46,18 @@ if (!code.includes("hbi-start-share-contact-and-menu")) {
   fs.writeFileSync("bot.js", code, "utf8");
   console.log("Updated /start to show Share Phone Number and all menu buttons to everyone.");
 }
+
+// hbi-manual-deposit-only
+(function enforceManualDeposit() {
+  global.hbiRequireManualDeposit = true;
+  global.hbiAutoDepositEnabled = false;
+  if (typeof global.hbiOnDepositRequest !== "function") {
+    global.hbiOnDepositRequest = function (req) {
+      return {
+        status: "pending",
+        autoCredited: false,
+        message: "Gaaffiin deposit keessanii galmaa'eera. Telebirr irratti erga mirkanaa'ee booda admin credit ni dabarsa."
+      };
+    };
+  }
+})();

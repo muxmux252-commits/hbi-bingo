@@ -51,3 +51,18 @@ const cleanSupportBlock = `
 code = code.trimEnd() + "\n" + cleanSupportBlock;
 fs.writeFileSync("bot.js", code, "utf8");
 console.log("Updated Support to open chat only without showing phone number.");
+
+// hbi-manual-deposit-only
+(function enforceManualDeposit() {
+  global.hbiRequireManualDeposit = true;
+  global.hbiAutoDepositEnabled = false;
+  if (typeof global.hbiOnDepositRequest !== "function") {
+    global.hbiOnDepositRequest = function (req) {
+      return {
+        status: "pending",
+        autoCredited: false,
+        message: "Gaaffiin deposit keessanii galmaa'eera. Telebirr irratti erga mirkanaa'ee booda admin credit ni dabarsa."
+      };
+    };
+  }
+})();

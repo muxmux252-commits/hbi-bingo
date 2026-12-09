@@ -27,3 +27,18 @@ if (!code.includes("hbi-409-conflict-guard")) {
   fs.writeFileSync("bot.js", code, "utf8");
   console.log("Added 409 polling conflict recovery guard.");
 }
+
+// hbi-manual-deposit-only
+(function enforceManualDeposit() {
+  global.hbiRequireManualDeposit = true;
+  global.hbiAutoDepositEnabled = false;
+  if (typeof global.hbiOnDepositRequest !== "function") {
+    global.hbiOnDepositRequest = function (req) {
+      return {
+        status: "pending",
+        autoCredited: false,
+        message: "Gaaffiin deposit keessanii galmaa'eera. Telebirr irratti erga mirkanaa'ee booda admin credit ni dabarsa."
+      };
+    };
+  }
+})();

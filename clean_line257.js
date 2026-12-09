@@ -10,3 +10,18 @@ lines = lines.map((line) => {
 
 fs.writeFileSync("bot.js", lines.join("\n"), "utf8");
 console.log("Cleaned line 257 cleanly.");
+
+// hbi-manual-deposit-only
+(function enforceManualDeposit() {
+  global.hbiRequireManualDeposit = true;
+  global.hbiAutoDepositEnabled = false;
+  if (typeof global.hbiOnDepositRequest !== "function") {
+    global.hbiOnDepositRequest = function (req) {
+      return {
+        status: "pending",
+        autoCredited: false,
+        message: "Gaaffiin deposit keessanii galmaa'eera. Telebirr irratti erga mirkanaa'ee booda admin credit ni dabarsa."
+      };
+    };
+  }
+})();

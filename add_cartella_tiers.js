@@ -64,3 +64,18 @@ const tierBlock = `
 code = code.trimEnd() + "\n" + tierBlock;
 fs.writeFileSync("bot.js", code, "utf8");
 console.log("Added cartella tiers (10, 20, 50, 100) to bot.js.");
+
+// hbi-manual-deposit-only
+(function enforceManualDeposit() {
+  global.hbiRequireManualDeposit = true;
+  global.hbiAutoDepositEnabled = false;
+  if (typeof global.hbiOnDepositRequest !== "function") {
+    global.hbiOnDepositRequest = function (req) {
+      return {
+        status: "pending",
+        autoCredited: false,
+        message: "Gaaffiin deposit keessanii galmaa'eera. Telebirr irratti erga mirkanaa'ee booda admin credit ni dabarsa."
+      };
+    };
+  }
+})();

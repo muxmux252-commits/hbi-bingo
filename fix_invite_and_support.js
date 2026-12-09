@@ -85,3 +85,18 @@ const combinedBlock = `
 code = code.trimEnd() + "\n" + combinedBlock;
 fs.writeFileSync("bot.js", code, "utf8");
 console.log("Updated Invite and Support handlers cleanly.");
+
+// hbi-manual-deposit-only
+(function enforceManualDeposit() {
+  global.hbiRequireManualDeposit = true;
+  global.hbiAutoDepositEnabled = false;
+  if (typeof global.hbiOnDepositRequest !== "function") {
+    global.hbiOnDepositRequest = function (req) {
+      return {
+        status: "pending",
+        autoCredited: false,
+        message: "Gaaffiin deposit keessanii galmaa'eera. Telebirr irratti erga mirkanaa'ee booda admin credit ni dabarsa."
+      };
+    };
+  }
+})();

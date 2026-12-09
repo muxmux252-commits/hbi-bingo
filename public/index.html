@@ -722,5 +722,85 @@
       });
     })();
   </script>
+
+  <script id="hbi-voice-caller-script">
+    (function() {
+      const barHtml = `
+  <div id="hbiVoiceBar" class="hbi-action-row" style="margin:10px 0;justify-content:center;align-items:center;">
+    <button type="button" id="hbiToggleVoiceBtn" class="hbi-btn hbi-btn-wallet">Voice: ON</button>
+    <button type="button" id="hbiTestVoiceBtn" class="hbi-btn hbi-btn-withdraw">Test Voice</button>
+    <span id="hbiLastCalledNumber" style="font-size:12px;opacity:0.85;"></span>
+  </div>`;
+      const walletBar = document.getElementById("hbiWalletBar");
+      if (walletBar) {
+        walletBar.insertAdjacentHTML("afterend", barHtml);
+      } else {
+        document.body.insertAdjacentHTML("beforeend", barHtml);
+      }
+
+      let voiceEnabled = true;
+      let lastSpoken = "";
+      const toggleBtn = document.getElementById("hbiToggleVoiceBtn");
+      const testBtn = document.getElementById("hbiTestVoiceBtn");
+      const lastEl = document.getElementById("hbiLastCalledNumber");
+
+      function speakNumber(text) {
+        if (!voiceEnabled) return;
+        const clean = String(text || "").trim();
+        if (!clean || clean === lastSpoken) return;
+        lastSpoken = clean;
+        if (lastEl) lastEl.textContent = "Called: " + clean;
+
+        if (!("speechSynthesis" in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(clean);
+          const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+          const preferred = voices.find(v => /^(om|en)/i.test(v.lang));
+          if (preferred) utter.voice = preferred;
+          utter.rate = 0.95;
+          utter.pitch = 1.0;
+          window.speechSynthesis.speak(utter);
+        } catch (e) {
+          console.error("Voice speech error:", e);
+        }
+      }
+
+      window.hbiSpeakNumber = speakNumber;
+
+      toggleBtn?.addEventListener("click", () => {
+        voiceEnabled = !voiceEnabled;
+        toggleBtn.textContent = voiceEnabled ? "Voice: ON" : "Voice: OFF";
+        if (!voiceEnabled && "speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+        }
+      });
+
+      testBtn?.addEventListener("click", () => {
+        lastSpoken = "";
+        speakNumber("B 7");
+      });
+
+      function scanForCalledNumber() {
+        const candidates = document.querySelectorAll(
+          "[id*=called i], [id*=current i], [id*=ball i], [id*=draw i], [class*=called i], [class*=current i], [class*=ball i], [class*=draw i]"
+        );
+        for (const el of candidates) {
+          if (el.closest("#hbiVoiceBar, #walletModal, #withdrawModal, #depositModal")) continue;
+          const txt = (el.textContent || "").trim();
+          if (/^([BINGO][-s]?)?d{1,2}$/i.test(txt)) {
+            speakNumber(txt.replace("-", " "));
+            return;
+          }
+        }
+      }
+
+      const observer = new MutationObserver(() => {
+        scanForCalledNumber();
+      });
+      observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+      setInterval(scanForCalledNumber, 1200);
+    })();
+  </script>
 </body>
 </html>

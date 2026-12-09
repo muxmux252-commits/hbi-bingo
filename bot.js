@@ -91,3 +91,4 @@ const shutdown = async (signal) => {
 
 process.once('SIGINT', () => shutdown('SIGINT'));
 process.once('SIGTERM', () => shutdown('SIGTERM'));
+});

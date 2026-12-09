@@ -1,5 +1,9 @@
 const express = require('express');
-const TelegramBot = require('node-telegram-bot-api');
+const TelegramBotLib = require('node-telegram-bot-api');
+const TelegramBot =
+  typeof TelegramBotLib === 'function'
+    ? TelegramBotLib
+    : TelegramBotLib.TelegramBot || TelegramBotLib.default;
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -8,6 +12,11 @@ const webAppUrl = process.env.WEBAPP_URL || 'https://example.com';
 
 if (!token) {
   console.error('BOT_TOKEN is missing! Set BOT_TOKEN in environment variables.');
+  process.exit(1);
+}
+
+if (typeof TelegramBot !== 'function') {
+  console.error('TelegramBot constructor not found in node-telegram-bot-api');
   process.exit(1);
 }
 

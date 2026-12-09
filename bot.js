@@ -41,7 +41,7 @@ app.get('/', (req, res) => {
   });
 });
 
-bot.onText(/\/start/, (msg) => {
+bot.onText(new RegExp("^/start(?:\\s+.*)?$", "i"), (msg) => {
   const chatId = msg.chat.id;
   bot.sendMessage(
     chatId,
@@ -142,7 +142,7 @@ process.once('SIGTERM', () => shutdown('SIGTERM'));
     ]).catch((e) => console.error("setMyCommands error:", e.message));
   }
 
-  bot.onText(/^/start(?:s+.*)?$/i, async (msg) => {
+  bot.onText(new RegExp("^/start(?:\\s+.*)?$", "i"), async (msg) => {
     const chatId = msg.chat.id;
     const firstName = msg.from?.first_name || "Player";
     const existing = registeredUsers.get(chatId);

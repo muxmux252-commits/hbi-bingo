@@ -3,45 +3,70 @@ const TelegramBot = require('node-telegram-bot-api');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const BOT_TOKEN = process.env.BOT_TOKEN;
-const WEB_APP_URL = process.env.WEB_APP_URL || 'https://hbi-bingo.onrender.com';
+const token = process.env.BOT_TOKEN;
+const webAppUrl = process.env.WEBAPP_URL || 'https://example.com';
 
-if (!BOT_TOKEN) {
-  console.error('BOT_TOKEN is missing!');
+if (!token) {
+  console.error('BOT_TOKEN is missing! Set BOT_TOKEN in environment variables.');
   process.exit(1);
 }
 
-const bot = new TelegramBot(BOT_TOKEN, { polling: true });
+const bot = new TelegramBot(token, { polling: true });
 
-app.use(express.static('public'));
+app.use(express.json());
 
 app.get('/', (req, res) => {
-  res.send('HBI Bingo server is running');
+  res.status(200).send('HBI Bingo server is running!');
 });
 
 bot.onText(/\/start/, (msg) => {
   const chatId = msg.chat.id;
-  bot.sendMessage(chatId, 'Baga nagaan dhuftan gara HBI Bingo!', {
-    reply_markup: {
-      inline_keyboard: [
-        [{ text: 'Open HBI Bingo', web_app: { url: WEB_APP_URL } }]
-      ]
+  bot.sendMessage(
+    chatId,
+    'Baga nagaan dhuftan gara HBI Bingo! Tapha jalqabuuf button gadii cuqaasaa:',
+    {
+      reply_markup: {
+        inline_keyboard: [
+          [
+            {
+              text: 'Open HBI Bingo',
+              web_app: { url: webAppUrl }
+            }
+          ]
+        ]
+      }
     }
-  });
+  );
 });
 
-app.listen(PORT, () => {
+bot.on('polling_error', (err) => {
+  console.error('Polling error:', err.message);
+});
+
+const server = app.listen(PORT, () => {
   console.log(`Server listening on port ${PORT}`);
 });
 
-const stopBot = (signal) => {
+let isShuttingDown = false;
+const shutdown = async (signal) => {
+  if (isShuttingDown) return;
+  isShuttingDown = true;
+  console.log(`Received ${signal}. Shutting down gracefully...`);
+
   try {
-    bot.stop(signal);
+    if (bot.isPolling()) {
+      await bot.stopPolling();
+    }
   } catch (err) {
-    // Bot hin jalqabne yoo ta'e homaa hin godhu
+    console.error('Error stopping polling:', err.message);
   }
-  process.exit(0);
+
+  server.close(() => {
+    process.exit(0);
+  });
+
+  setTimeout(() => process.exit(1), 5000).unref();
 };
 
-process.once('SIGINT', () => stopBot('SIGINT'));
-process.once('SIGTERM', () => stopBot('SIGTERM'));
+process.once('SIGINT', () => shutdown('SIGINT'));
+process.once('SIGTERM', () => shutdown('SIGTERM'));

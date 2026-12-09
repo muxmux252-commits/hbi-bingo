@@ -382,6 +382,11 @@
         <div class="stat-value" id="balanceVal">0.00</div>
         <div class="stat-sub">Birr</div>
         <button class="deposit-mini-btn" id="openDepositBtn">+ Deposit</button>
+
+  <div id="hbiWalletBar" class="hbi-action-row" style="margin:10px 0;justify-content:center;">
+    <button type="button" id="openWalletBtn" class="hbi-btn hbi-btn-wallet">Wallet</button>
+    <button type="button" id="openWithdrawBtn" class="hbi-btn hbi-btn-withdraw">Withdraw</button>
+  </div>
       </div>
 
       <div class="stat-card">
@@ -588,7 +593,7 @@
       const depositModal = document.getElementById("depositModal");
 
       function syncWalletViews() {
-        const balVal = typeof balance === "number" ? balance : parseFloat((document.getElementById("balanceEl")?.textContent || "0")) || 0;
+        const balVal = typeof balance === "number" ? balance : parseFloat((document.getElementById("balanceVal")?.textContent || "0")) || 0;
         const bonusText = document.querySelector("[id*=bonus i]")?.textContent || "0";
         const wMain = document.getElementById("walletMainBalance");
         const wBonus = document.getElementById("walletBonusBalance");
@@ -630,7 +635,7 @@
       document.getElementById("confirmWithdrawBtn")?.addEventListener("click", () => {
         const amt = parseFloat(document.getElementById("withdrawAmount")?.value || "0");
         const acc = (document.getElementById("withdrawAccount")?.value || "").trim();
-        const curBal = typeof balance === "number" ? balance : parseFloat((document.getElementById("balanceEl")?.textContent || "0")) || 0;
+        const curBal = typeof balance === "number" ? balance : parseFloat((document.getElementById("balanceVal")?.textContent || "0")) || 0;
 
         if (!amt || amt <= 0) {
           alert("Mee hanga Birr sirrii galchaa.");
@@ -649,7 +654,7 @@
         if (typeof balance === "number") {
           balance = nextBal;
         }
-        const balEl = typeof balanceEl !== "undefined" && balanceEl ? balanceEl : document.getElementById("balanceEl");
+        const balEl = typeof balanceEl !== "undefined" && balanceEl ? balanceEl : document.getElementById("balanceVal");
         if (balEl) balEl.textContent = nextBal.toFixed(2);
 
         const histEl = typeof historyTextEl !== "undefined" && historyTextEl ? historyTextEl : document.getElementById("historyTextEl");

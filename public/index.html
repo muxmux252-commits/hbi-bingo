@@ -342,6 +342,19 @@
       cursor: pointer;
     }
   </style>
+
+  <style id="hbi-wallet-withdraw-styles">
+    .hbi-action-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .hbi-btn { padding: 8px 12px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    .hbi-btn-wallet { background: #4f46e5; color: #fff; }
+    .hbi-btn-withdraw { background: #059669; color: #fff; }
+    .hbi-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 9999; align-items: center; justify-content: center; padding: 16px; }
+    .hbi-modal.open { display: flex; }
+    .hbi-modal-box { background: #1e1e2e; color: #fff; padding: 18px; border-radius: 12px; width: 100%; max-width: 360px; box-shadow: 0 10px 30px rgba(0,0,0,0.4); }
+    .hbi-modal-box input { width: 100%; padding: 10px; margin: 10px 0; border-radius: 8px; border: 1px solid #444; background: #111; color: #fff; box-sizing: border-box; }
+    .hbi-modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+    .hbi-wallet-card { background: #2a2a3c; padding: 12px; border-radius: 8px; margin: 10px 0; }
+  </style>
 </head>
 <body>
   <div class="top-header">
@@ -515,5 +528,148 @@
         }
       });
       </script>
+
+  <div id="walletModal" class="hbi-modal">
+    <div class="hbi-modal-box">
+      <h3>Wallet</h3>
+      <div class="hbi-wallet-card">
+        <div>Main Balance: <strong id="walletMainBalance">0.00</strong> Birr</div>
+        <div>Bonus Balance: <strong id="walletBonusBalance">0</strong> Birr</div>
+      </div>
+      <div class="hbi-action-row">
+        <button type="button" id="walletGoDepositBtn" class="hbi-btn hbi-btn-wallet">+ Deposit</button>
+        <button type="button" id="walletGoWithdrawBtn" class="hbi-btn hbi-btn-withdraw">Withdraw</button>
+      </div>
+      <div class="hbi-modal-actions">
+        <button type="button" id="closeWalletBtn" class="hbi-btn">Cufi</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="withdrawModal" class="hbi-modal">
+    <div class="hbi-modal-box">
+      <h3>Withdraw</h3>
+      <div>Available Balance: <strong id="withdrawAvailBalance">0.00</strong> Birr</div>
+      <input type="number" id="withdrawAmount" placeholder="Hanga Birr baafattan galchaa" min="1" step="0.01" />
+      <input type="text" id="withdrawAccount" placeholder="Telebirr / CBE Account / Lakkoofsa bilbilaa" />
+      <div class="hbi-modal-actions">
+        <button type="button" id="closeWithdrawBtn" class="hbi-btn">Haqi</button>
+        <button type="button" id="confirmWithdrawBtn" class="hbi-btn hbi-btn-withdraw">Confirm Withdraw</button>
+      </div>
+    </div>
+  </div>
+
+  <script id="hbi-wallet-withdraw-script">
+    (function() {
+      const openDep = document.getElementById("openDepositBtn");
+      if (openDep && !document.getElementById("openWalletBtn")) {
+        const row = document.createElement("div");
+        row.className = "hbi-action-row";
+
+        const walletBtn = document.createElement("button");
+        walletBtn.type = "button";
+        walletBtn.id = "openWalletBtn";
+        walletBtn.className = "hbi-btn hbi-btn-wallet";
+        walletBtn.textContent = "Wallet";
+
+        const withdrawBtn = document.createElement("button");
+        withdrawBtn.type = "button";
+        withdrawBtn.id = "openWithdrawBtn";
+        withdrawBtn.className = "hbi-btn hbi-btn-withdraw";
+        withdrawBtn.textContent = "Withdraw";
+
+        row.appendChild(walletBtn);
+        row.appendChild(withdrawBtn);
+        openDep.insertAdjacentElement("afterend", row);
+      }
+
+      const walletModal = document.getElementById("walletModal");
+      const withdrawModal = document.getElementById("withdrawModal");
+      const depositModal = document.getElementById("depositModal");
+
+      function syncWalletViews() {
+        const balVal = typeof balance === "number" ? balance : parseFloat((document.getElementById("balanceEl")?.textContent || "0")) || 0;
+        const bonusText = document.querySelector("[id*=bonus i]")?.textContent || "0";
+        const wMain = document.getElementById("walletMainBalance");
+        const wBonus = document.getElementById("walletBonusBalance");
+        const wAvail = document.getElementById("withdrawAvailBalance");
+        if (wMain) wMain.textContent = balVal.toFixed(2);
+        if (wBonus) wBonus.textContent = bonusText.trim();
+        if (wAvail) wAvail.textContent = balVal.toFixed(2);
+      }
+
+      document.getElementById("openWalletBtn")?.addEventListener("click", () => {
+        syncWalletViews();
+        walletModal?.classList.add("open");
+      });
+
+      document.getElementById("closeWalletBtn")?.addEventListener("click", () => {
+        walletModal?.classList.remove("open");
+      });
+
+      document.getElementById("walletGoDepositBtn")?.addEventListener("click", () => {
+        walletModal?.classList.remove("open");
+        depositModal?.classList.add("open");
+      });
+
+      document.getElementById("walletGoWithdrawBtn")?.addEventListener("click", () => {
+        walletModal?.classList.remove("open");
+        syncWalletViews();
+        withdrawModal?.classList.add("open");
+      });
+
+      document.getElementById("openWithdrawBtn")?.addEventListener("click", () => {
+        syncWalletViews();
+        withdrawModal?.classList.add("open");
+      });
+
+      document.getElementById("closeWithdrawBtn")?.addEventListener("click", () => {
+        withdrawModal?.classList.remove("open");
+      });
+
+      document.getElementById("confirmWithdrawBtn")?.addEventListener("click", () => {
+        const amt = parseFloat(document.getElementById("withdrawAmount")?.value || "0");
+        const acc = (document.getElementById("withdrawAccount")?.value || "").trim();
+        const curBal = typeof balance === "number" ? balance : parseFloat((document.getElementById("balanceEl")?.textContent || "0")) || 0;
+
+        if (!amt || amt <= 0) {
+          alert("Mee hanga Birr sirrii galchaa.");
+          return;
+        }
+        if (!acc) {
+          alert("Mee account ykn lakkoofsa bilbilaa galchaa.");
+          return;
+        }
+        if (amt > curBal) {
+          alert("Balance gahaa hin qabdan! Amma balance keessan: " + curBal.toFixed(2) + " Birr");
+          return;
+        }
+
+        const nextBal = curBal - amt;
+        if (typeof balance === "number") {
+          balance = nextBal;
+        }
+        const balEl = typeof balanceEl !== "undefined" && balanceEl ? balanceEl : document.getElementById("balanceEl");
+        if (balEl) balEl.textContent = nextBal.toFixed(2);
+
+        const histEl = typeof historyTextEl !== "undefined" && historyTextEl ? historyTextEl : document.getElementById("historyTextEl");
+        if (histEl) histEl.textContent = "Withdraw: -" + amt.toFixed(2) + " Birr (" + acc + ")";
+
+        if (typeof tg !== "undefined" && tg && typeof tg.sendData === "function") {
+          try {
+            tg.sendData(JSON.stringify({ action: "withdraw", amount: amt, account: acc }));
+          } catch (e) {
+            console.error("Withdraw sendData error:", e);
+          }
+        }
+
+        alert("Gaaffiin Withdraw " + amt.toFixed(2) + " Birr ergameera.");
+        document.getElementById("withdrawAmount").value = "";
+        document.getElementById("withdrawAccount").value = "";
+        withdrawModal?.classList.remove("open");
+        syncWalletViews();
+      });
+    })();
+  </script>
 </body>
 </html>

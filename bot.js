@@ -41,7 +41,7 @@ app.get('/', (req, res) => {
   });
 });
 
-bot.onText(new RegExp("^/start(?:\\s+.*)?$", "i"), "i"), (msg) => {
+bot.onText(/^\/start(?:\s+.*)?$/i, (msg) => {
   const chatId = msg.chat.id;
   bot.sendMessage(
     chatId,
@@ -59,7 +59,6 @@ bot.onText(new RegExp("^/start(?:\\s+.*)?$", "i"), "i"), (msg) => {
       }
     }
   );
-});
 
 bot.on('polling_error', (err) => {
   console.error('Polling error:', err.message);
@@ -141,7 +140,7 @@ process.once('SIGTERM', () => shutdown('SIGTERM'));
     ]).catch((e) => console.error("setMyCommands error:", e.message));
   }
 
-  bot.onText(new RegExp("^/start(?:\\s+.*)?$", "i"), async (msg) => {
+bot.onText(/^\/start(?:\s+.*)?$/i, async (msg) => {
     try {
       const chatId = msg.chat.id;
       const firstName = (msg.from && msg.from.first_name) ? msg.from.first_name : "Player";
@@ -257,27 +256,27 @@ process.once('SIGTERM', () => shutdown('SIGTERM'));
     }
   });
 
-  bot.onText(new RegExp("^/play$", "i"), (msg) => {
+  bot.onText(new RegExp("^/play$", "i"), "i"), (msg) => {
     bot.sendMessage(msg.chat.id, "Tapha banuuf *Play Game* tuqaa:", Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())).catch(() => {});
   });
-  bot.onText(new RegExp("^/deposit$", "i"), (msg) => {
+  bot.onText(new RegExp("^/deposit$", "i"), "i"), (msg) => {
     bot.sendMessage(msg.chat.id, "Lakkoofsa Deposit: *0938712495*", Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())).catch(() => {});
   });
-  bot.onText(new RegExp("^/balance$", "i"), (msg) => {
+  bot.onText(new RegExp("^/balance$", "i"), "i"), (msg) => {
     const u = registeredUsers.get(msg.chat.id);
     bot.sendMessage(msg.chat.id, "Phone: *" + (u && u.phone ? u.phone : "Hin galmaa'amne") + "*\nBalance: *0.00 Birr*", Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())).catch(() => {});
   });
-  bot.onText(new RegExp("^/withdraw$", "i"), (msg) => {
+  bot.onText(new RegExp("^/withdraw$", "i"), "i"), (msg) => {
     bot.sendMessage(msg.chat.id, "Withdraw gochuuf *Play Game* keessaa *Withdraw* fayyadamaa (10% fee).", Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())).catch(() => {});
   });
-  bot.onText(new RegExp("^/instruction$", "i"), (msg) => {
+  bot.onText(new RegExp("^/instruction$", "i"), "i"), (msg) => {
     bot.sendMessage(msg.chat.id, "Cartella filadhaa -> *Play* tuqaa -> Lakkoofsa sagaleedhaan yaamamu hordofaa.", Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())).catch(() => {});
   });
-  bot.onText(new RegExp("^/invite$", "i"), (msg) => {
+  bot.onText(new RegExp("^/invite$", "i"), "i"), (msg) => {
     const botUser = process.env.BOT_USERNAME || "hbi_bingo_et_bot";
     bot.sendMessage(msg.chat.id, "Link affeerraa: https://t.me/" + botUser + "?start=" + msg.chat.id, mainReplyMenu()).catch(() => {});
   });
-  bot.onText(new RegExp("^/support$", "i"), (msg) => {
+  bot.onText(new RegExp("^/support$", "i"), "i"), (msg) => {
     bot.sendMessage(msg.chat.id, "Support: *0938712495*", Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())).catch(() => {});
   });
 })();

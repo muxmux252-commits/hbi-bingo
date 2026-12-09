@@ -33,3 +33,15 @@ bot.onText(/\/start/, (msg) => {
 app.listen(PORT, () => {
   console.log(`Server listening on port ${PORT}`);
 });
+
+const stopBot = (signal) => {
+  try {
+    bot.stop(signal);
+  } catch (err) {
+    // Bot hin jalqabne yoo ta'e homaa hin godhu
+  }
+  process.exit(0);
+};
+
+process.once('SIGINT', () => stopBot('SIGINT'));
+process.once('SIGTERM', () => stopBot('SIGTERM'));

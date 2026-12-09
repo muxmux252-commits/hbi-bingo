@@ -256,27 +256,26 @@ bot.onText(/^\/start(?:\s+.*)?$/i, async (msg) => {
     }
   });
 
-  bot.onText(new RegExp("^/play$", "i"), "i"), (msg) => {
+bot.onText(/^\/play$/i, (msg) => {
     bot.sendMessage(msg.chat.id, "Tapha banuuf *Play Game* tuqaa:", Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())).catch(() => {});
-  });
-  bot.onText(new RegExp("^/deposit$", "i"), "i"), (msg) => {
+bot.onText(/^\/deposit$/i, (msg) => {
     bot.sendMessage(msg.chat.id, "Lakkoofsa Deposit: *0938712495*", Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())).catch(() => {});
   });
-  bot.onText(new RegExp("^/balance$", "i"), "i"), (msg) => {
+bot.onText(/^\/balance$/i, (msg) => {
     const u = registeredUsers.get(msg.chat.id);
     bot.sendMessage(msg.chat.id, "Phone: *" + (u && u.phone ? u.phone : "Hin galmaa'amne") + "*\nBalance: *0.00 Birr*", Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())).catch(() => {});
   });
-  bot.onText(new RegExp("^/withdraw$", "i"), "i"), (msg) => {
+bot.onText(/^\/withdraw$/i, (msg) => {
     bot.sendMessage(msg.chat.id, "Withdraw gochuuf *Play Game* keessaa *Withdraw* fayyadamaa (10% fee).", Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())).catch(() => {});
   });
-  bot.onText(new RegExp("^/instruction$", "i"), "i"), (msg) => {
+bot.onText(/^\/instruction$/i, (msg) => {
     bot.sendMessage(msg.chat.id, "Cartella filadhaa -> *Play* tuqaa -> Lakkoofsa sagaleedhaan yaamamu hordofaa.", Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())).catch(() => {});
   });
-  bot.onText(new RegExp("^/invite$", "i"), "i"), (msg) => {
+bot.onText(/^\/invite$/i, (msg) => {
     const botUser = process.env.BOT_USERNAME || "hbi_bingo_et_bot";
     bot.sendMessage(msg.chat.id, "Link affeerraa: https://t.me/" + botUser + "?start=" + msg.chat.id, mainReplyMenu()).catch(() => {});
   });
-  bot.onText(new RegExp("^/support$", "i"), "i"), (msg) => {
+bot.onText(/^\/support$/i, (msg) => {
     bot.sendMessage(msg.chat.id, "Support: *0938712495*", Object.assign({ parse_mode: "Markdown" }, mainReplyMenu())).catch(() => {});
   });
 })();

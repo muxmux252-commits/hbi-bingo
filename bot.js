@@ -318,3 +318,42 @@ process.once('SIGTERM', () => shutdown('SIGTERM'));
     console.log("Fallback HTTP server listening on port " + port);
   });
 })();
+
+
+// hbi-show-all-buttons
+(function setupHbiFullMenu() {
+  if (typeof bot === "undefined" || !bot) return;
+
+  const fullKeyboard = {
+    reply_markup: {
+      resize_keyboard: true,
+      keyboard: [
+        ["Play Game"],
+        ["Account Status", "Report Payment"],
+        ["Request Payout"],
+        ["Transfer Credit", "Invite", "How to Play"],
+        ["Support", "Join Official Channel"]
+      ]
+    }
+  };
+
+  bot.onText(/^\/start(?:\s+.*)?$/i, (msg) => {
+    setTimeout(() => {
+      bot.sendMessage(
+        msg.chat.id,
+        "Baga nagaan gara *HBI Bingo* dhuftan! Menu gadii filachuun itti fufaa:",
+        Object.assign({ parse_mode: "Markdown" }, fullKeyboard)
+      ).catch(() => {});
+    }, 350);
+  });
+
+  bot.on("contact", (msg) => {
+    setTimeout(() => {
+      bot.sendMessage(
+        msg.chat.id,
+        "Menu guutuu argattanii jirtu:",
+        fullKeyboard
+      ).catch(() => {});
+    }, 500);
+  });
+})();

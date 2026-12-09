@@ -30,9 +30,13 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'), (err) => {
+  const indexPath = path.join(__dirname, 'public', 'index.html');
+  res.sendFile(indexPath, (err) => {
     if (err) {
-      res.status(200).send('HBI Bingo server is running!');
+      console.error('sendFile error:', err.message, 'path:', indexPath, '__dirname:', __dirname);
+      res
+        .status(200)
+        .send(`HBI Bingo server is running! (sendFile error: ${err.message})`);
     }
   });
 });

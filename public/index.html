@@ -802,5 +802,100 @@
       setInterval(scanForCalledNumber, 1200);
     })();
   </script>
+
+  <script id="hbi-withdraw-fee-script">
+    (function() {
+      const feeRate = 0.10;
+      const amtInput = document.getElementById("withdrawAmount");
+      const confirmBtn = document.getElementById("confirmWithdrawBtn");
+      if (!amtInput || !confirmBtn) return;
+
+      if (!document.getElementById("hbiWithdrawFeeBox")) {
+        amtInput.insertAdjacentHTML("afterend", `
+  <div id="hbiWithdrawFeeBox" style="margin:8px 0;padding:10px;border-radius:8px;background:#252538;color:#fff;font-size:12.5px;line-height:1.5;">
+    <div>Withdraw Fee (10%): <strong id="hbiWithdrawFeeVal">0.00</strong> Birr</div>
+    <div>Hanga isinitti hafu (Net): <strong id="hbiWithdrawNetVal">0.00</strong> Birr</div>
+    <div>Waliigala Balance irraa hir'amu: <strong id="hbiWithdrawTotalDeductVal">0.00</strong> Birr</div>
+  </div>`);
+      }
+
+      const feeValEl = document.getElementById("hbiWithdrawFeeVal");
+      const netValEl = document.getElementById("hbiWithdrawNetVal");
+      const totValEl = document.getElementById("hbiWithdrawTotalDeductVal");
+
+      function updateFeePreview() {
+        const rawAmt = parseFloat(amtInput.value || "0");
+        const validAmt = !isNaN(rawAmt) && rawAmt > 0 ? rawAmt : 0;
+        const fee = validAmt * feeRate;
+        const net = validAmt - fee;
+        if (feeValEl) feeValEl.textContent = fee.toFixed(2);
+        if (netValEl) netValEl.textContent = net.toFixed(2);
+        if (totValEl) totValEl.textContent = validAmt.toFixed(2);
+        return { validAmt, fee, net };
+      }
+
+      amtInput.addEventListener("input", updateFeePreview);
+      document.getElementById("openWithdrawBtn")?.addEventListener("click", updateFeePreview);
+      document.getElementById("walletGoWithdrawBtn")?.addEventListener("click", updateFeePreview);
+
+      confirmBtn.addEventListener("click", () => {
+        const { validAmt, fee, net } = updateFeePreview();
+        const acc = (document.getElementById("withdrawAccount")?.value || "").trim();
+        const curBal = typeof balance === "number"
+          ? balance
+          : parseFloat((document.getElementById("balanceVal")?.textContent || "0")) || 0;
+
+        if (!validAmt || validAmt <= 0) {
+          alert("Mee hanga Birr sirrii galchaa.");
+          return;
+        }
+        if (!acc) {
+          alert("Mee account ykn lakkoofsa bilbilaa galchaa.");
+          return;
+        }
+        if (validAmt > curBal) {
+          alert("Balance gahaa hin qabdan! Amma balance keessan: " + curBal.toFixed(2) + " Birr");
+          return;
+        }
+
+        const nextBal = Math.max(0, curBal - validAmt);
+        if (typeof balance === "number") {
+          balance = nextBal;
+        }
+        const balEl = document.getElementById("balanceVal");
+        if (balEl) balEl.textContent = nextBal.toFixed(2);
+
+        const histEl = typeof historyTextEl !== "undefined" && historyTextEl
+          ? historyTextEl
+          : document.getElementById("historyTextEl");
+        if (histEl) {
+          histEl.textContent =
+            "Withdraw: -" + validAmt.toFixed(2) +
+            " Birr (Fee 10%: " + fee.toFixed(2) +
+            " Birr, Net: " + net.toFixed(2) +
+            " Birr -> " + acc + ")";
+        }
+
+        if (typeof tg !== "undefined" && tg && typeof tg.sendData === "function") {
+          try {
+            tg.sendData(JSON.stringify({
+              action: "withdraw",
+              requested_amount: validAmt,
+              fee_percent: 10,
+              fee_amount: Number(fee.toFixed(2)),
+              net_amount: Number(net.toFixed(2)),
+              account: acc
+            }));
+          } catch (e) {
+            console.error("Withdraw 10% sendData error:", e);
+          }
+        }
+
+        updateFeePreview();
+      }, true);
+
+      updateFeePreview();
+    })();
+  </script>
 </body>
 </html>

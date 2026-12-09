@@ -521,3 +521,39 @@ Promise.resolve().catch(() => {});
     }
   });
 })();
+
+// hbi-admin-credit
+(function setupHbiAdminCredit() {
+  if (typeof bot === "undefined" || !bot) return;
+
+  const ADMIN_IDS = (process.env.ADMIN_IDS || "").split(",").map((s) => s.trim()).filter(Boolean);
+
+  function isAdmin(msg) {
+    const uid = msg && msg.from && msg.from.id ? String(msg.from.id) : "";
+    if (!uid) return false;
+    if (ADMIN_IDS.length > 0) return ADMIN_IDS.includes(uid);
+    return false;
+  }
+
+  bot.onText(/^\/addcredit(?:@\w+)?\s+(\d+)\s+(\d+(?:\.\d+)?)$/i, (msg, match) => {
+    if (!isAdmin(msg)) return;
+    const targetUserId = match[1];
+    const amount = Number(match[2]);
+    if (!amount || amount <= 0) return;
+
+    // Yoo global/db object jiraate dabarsuuf
+    if (typeof global.hbiAddCredit === "function") {
+      global.hbiAddCredit(targetUserId, amount);
+    }
+
+    bot.sendMessage(
+      msg.chat.id,
+      "User ID *" + targetUserId + "* irratti *credit* *" + amount + "* dabarsameera."
+    ).catch(() => {});
+
+    bot.sendMessage(
+      targetUserId,
+      "Kaffaltiin keessan mirkanaa'eera! *Credit* *" + amount + "* *account* keessan irratti dabarsameera."
+    ).catch(() => {});
+  });
+})();

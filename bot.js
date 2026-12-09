@@ -535,27 +535,7 @@ Promise.resolve().catch(() => {});
     return false;
   }
 
-  bot.onText(/^\/addcredit(?:@\w+)?\s+(\d+)\s+(\d+(?:\.\d+)?)$/i, (msg, match) => {
-    if (!isAdmin(msg)) return;
-    const targetUserId = match[1];
-    const amount = Number(match[2]);
-    if (!amount || amount <= 0) return;
-
-    // Yoo global/db object jiraate dabarsuuf
-    if (typeof global.hbiAddCredit === "function") {
-      global.hbiAddCredit(targetUserId, amount);
-    }
-
-    bot.sendMessage(
-      msg.chat.id,
-      "User ID *" + targetUserId + "* irratti *credit* *" + amount + "* dabarsameera."
-    ).catch(() => {});
-
-    bot.sendMessage(
-      targetUserId,
-      "Kaffaltiin keessan mirkanaa'eera! *Credit* *" + amount + "* *account* keessan irratti dabarsameera."
-    ).catch(() => {});
-  });
+  
 })();
 
 
@@ -795,43 +775,39 @@ Promise.resolve().catch(() => {});
 })();
 
 // hbi-admin-credit
-(function setupHbiAdminCreditClean() {
+(function setupSingleCleanAddCredit() {
   if (typeof bot === "undefined" || !bot) return;
 
   const DEFAULT_ADMINS = ["8634576500"];
-  const processedMsgIds = new Set();
+  const seenMsgs = new Set();
 
-  function getAdminIds() {
-    const envList = (process.env.ADMIN_IDS || "")
+  function isAdmin(msg) {
+    const uid = msg && msg.from && msg.from.id ? String(msg.from.id).trim() : "";
+    const envAdmins = (process.env.ADMIN_IDS || "")
       .split(",")
       .map((s) => s.trim())
       .filter(Boolean);
-    return envList.length > 0 ? envList : DEFAULT_ADMINS;
-  }
-
-  function isAdminMsg(msg) {
-    const uid = msg && msg.from && msg.from.id ? String(msg.from.id).trim() : "";
-    if (!uid) return false;
-    return getAdminIds().includes(uid);
+    const admins = envAdmins.length > 0 ? envAdmins : DEFAULT_ADMINS;
+    return Boolean(uid) && admins.includes(uid);
   }
 
   bot.on("message", (msg) => {
     if (!msg || typeof msg.text !== "string") return;
-    const key = (msg.chat && msg.chat.id ? msg.chat.id : "") + ":" + (msg.message_id || "");
-    if (msg.message_id && processedMsgIds.has(key)) return;
 
     const m = msg.text.trim().match(/^\/?addcredit(?:@\w+)?\s+(\d+)\s+(\d+(?:\.\d+)?)$/i);
     if (!m) return;
 
+    const dedupKey = (msg.chat && msg.chat.id ? msg.chat.id : "") + ":" + (msg.message_id || "");
     if (msg.message_id) {
-      processedMsgIds.add(key);
-      if (processedMsgIds.size > 500) {
-        const first = processedMsgIds.values().next().value;
-        processedMsgIds.delete(first);
+      if (seenMsgs.has(dedupKey)) return;
+      seenMsgs.add(dedupKey);
+      if (seenMsgs.size > 1000) {
+        const firstKey = seenMsgs.values().next().value;
+        seenMsgs.delete(firstKey);
       }
     }
 
-    if (!isAdminMsg(msg)) {
+    if (!isAdmin(msg)) {
       bot.sendMessage(msg.chat.id, "Command kun admin qofaaf heeyyamameera.").catch(() => {});
       return;
     }
@@ -846,21 +822,21 @@ Promise.resolve().catch(() => {});
     if (typeof global.hbiAddCredit === "function") {
       try {
         global.hbiAddCredit(targetUserId, amount);
-      } catch (e) {
-        console.error("hbiAddCredit hook error:", e.message);
+      } catch (err) {
+        console.error("hbiAddCredit error:", err.message);
       }
     }
 
     bot.sendMessage(
       msg.chat.id,
       "Milkaa'eera! User ID " + targetUserId + " irratti credit " + amount + " dabarsameera."
-    ).catch((err) => console.error("Admin reply error:", err.message));
+    ).catch((err) => console.error("Admin sendMessage error:", err.message));
 
     if (String(targetUserId) !== String(msg.chat.id)) {
       bot.sendMessage(
         targetUserId,
         "Kaffaltiin keessan mirkanaa'eera! Credit " + amount + " account keessan irratti dabarsameera."
-      ).catch((err) => console.error("User notify error:", err.message));
+      ).catch((err) => console.error("User sendMessage error:", err.message));
     }
   });
 })();

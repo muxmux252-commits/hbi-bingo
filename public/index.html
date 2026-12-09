@@ -676,5 +676,51 @@
       });
     })();
   </script>
+
+  <script id="hbi-deposit-phone-script">
+    (function() {
+      const boxHtml = `
+  <div id="hbiDepositPhoneBox" style="margin:10px 0;padding:10px;border-radius:8px;background:#252538;color:#fff;font-size:13px;">
+    <div><strong>Qarshii Galchuuf (Deposit):</strong></div>
+    <div style="margin-top:4px;">Lakkoofsa bilbilaa / Telebirr: <strong id="hbiDepositPhoneNumber">0938712495</strong></div>
+    <div style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <button type="button" id="hbiCopyPhoneBtn" class="hbi-btn hbi-btn-wallet" style="padding:6px 10px;font-size:12px;">Copy Number</button>
+      <span id="hbiCopyStatus" style="font-size:12px;color:#a7f3d0;"></span>
+    </div>
+  </div>`;
+      const depModal = document.getElementById("depositModal") || document.querySelector("[id*=deposit i]");
+      if (depModal) {
+        const inner = depModal.querySelector(".hbi-modal-box, .modal-content, .modal-body") || depModal;
+        inner.insertAdjacentHTML("afterbegin", boxHtml);
+      } else {
+        const bar = document.getElementById("hbiWalletBar");
+        if (bar) {
+          bar.insertAdjacentHTML("beforebegin", boxHtml);
+        } else {
+          document.body.insertAdjacentHTML("beforeend", boxHtml);
+        }
+      }
+
+      document.getElementById("hbiCopyPhoneBtn")?.addEventListener("click", async () => {
+        const num = "0938712495";
+        const statusEl = document.getElementById("hbiCopyStatus");
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(num);
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = num;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+          }
+          if (statusEl) statusEl.textContent = "Copy ta'eera!";
+        } catch (e) {
+          if (statusEl) statusEl.textContent = num;
+        }
+      });
+    })();
+  </script>
 </body>
 </html>

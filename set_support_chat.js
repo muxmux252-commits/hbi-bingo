@@ -1,0 +1,34 @@
+const fs = require("fs");
+let code = fs.readFileSync("bot.js", "utf8");
+
+if (!code.includes("hbi-support-direct-chat")) {
+  const supportBlock = `
+// hbi-support-direct-chat
+(function setupHbiSupportChat() {
+  if (typeof bot === "undefined" || !bot) return;
+
+  const supportTarget = process.env.SUPPORT_USERNAME || "@hbi_bingo_et_bot";
+  const cleanUser = supportTarget.replace(/^@/, "");
+  const supportUrl = "https://t.me/" + cleanUser;
+
+  bot.onText(/^Support$/i, (msg) => {
+    const chatId = msg.chat.id;
+    bot.sendMessage(
+      chatId,
+      "Gargaarsaaf (*Support*) kallattiin *chat* banuuf *button* gadii tuqaa:",
+      {
+        parse_mode: "Markdown",
+        reply_markup: {
+          inline_keyboard: [
+            [{ text: "Chat with Support", url: supportUrl }]
+          ]
+        }
+      }
+    ).catch(() => {});
+  });
+})();
+`;
+  code = code + "\n" + supportBlock;
+  fs.writeFileSync("bot.js", code, "utf8");
+  console.log("Added direct chat link for Support button.");
+}

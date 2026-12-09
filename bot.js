@@ -397,3 +397,29 @@ process.once('SIGTERM', () => shutdown('SIGTERM'));
     ).catch(() => {});
   });
 })();
+
+
+// hbi-support-direct-chat
+(function setupHbiSupportChat() {
+  if (typeof bot === "undefined" || !bot) return;
+
+  const supportTarget = process.env.SUPPORT_USERNAME || "@hbi_bingo_et_bot";
+  const cleanUser = supportTarget.replace(/^@/, "");
+  const supportUrl = "https://t.me/" + cleanUser;
+
+  bot.onText(/^Support$/i, (msg) => {
+    const chatId = msg.chat.id;
+    bot.sendMessage(
+      chatId,
+      "Gargaarsaaf (*Support*) kallattiin *chat* banuuf *button* gadii tuqaa:",
+      {
+        parse_mode: "Markdown",
+        reply_markup: {
+          inline_keyboard: [
+            [{ text: "Chat with Support", url: supportUrl }]
+          ]
+        }
+      }
+    ).catch(() => {});
+  });
+})();

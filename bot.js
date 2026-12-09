@@ -501,3 +501,23 @@ Promise.resolve().catch(() => {});
     }
   });
 })();
+
+// hbi-409-conflict-guard
+(function setup409ConflictGuard() {
+  if (typeof bot === "undefined" || !bot) return;
+
+  let restarting = false;
+  bot.on("polling_error", (err) => {
+    const msg = err && err.message ? err.message : String(err);
+    if (msg.includes("409") && !restarting) {
+      restarting = true;
+      console.warn("409 polling conflict detected, backing off for 8s...");
+      bot.stopPolling().catch(() => {}).finally(() => {
+        setTimeout(() => {
+          restarting = false;
+          bot.startPolling().catch(() => {});
+        }, 8000);
+      });
+    }
+  });
+})();
